@@ -6,9 +6,8 @@ import serial
 
 
 def inisialisasi_db():
-    conn = sqlite3.connect("toko_mallcell")
+    conn = sqlite3.connect("toko_mallcell.db")
     cursor = conn.cursor()
-    
     
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS produk (
@@ -18,7 +17,6 @@ def inisialisasi_db():
             stok INTEGER NOT NULL
         )
     """)
-    
     
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS transaksi (
@@ -30,7 +28,6 @@ def inisialisasi_db():
         )
     """)
 
-    
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS transaksi_detail (
             id_detail INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -42,7 +39,6 @@ def inisialisasi_db():
             FOREIGN KEY(id_transaksi) REFERENCES transaksi(id_transaksi)
         )
     """)
-    
     
     cursor.execute("SELECT COUNT(*) FROM produk")
     if cursor.fetchone()[0] == 0:
@@ -57,20 +53,18 @@ def inisialisasi_db():
         conn.commit()
     conn.close()
 
-
 class AplikasiKasirModern:
     def __init__(self, root):
         self.root = root
-        self.root.title("TOKO MALLCELL")
+        self.root.title("KASIR PINTAR")
         self.root.geometry("1024x680")
         self.root.minsize(400, 600)
         self.root.configure(bg="#f8f9fa")
         
         inisialisasi_db()
         self.keranjang = []
-        self.is_hp_mode = False
+        self.is_hp_mode = False 
 
-        
         self.warna_bg_utama = "#f8f9fa"
         self.warna_header = "#1e293b"
         self.warna_primary = "#2563eb"
@@ -79,11 +73,9 @@ class AplikasiKasirModern:
         self.warna_warning = "#d97706"
         self.warna_info = "#0284c7"
 
-        
         header_frame = tk.Frame(root, bg=self.warna_header, padx=15, pady=10)
         header_frame.pack(fill=tk.X, side=tk.TOP)
 
-        
         title_frame = tk.Frame(header_frame, bg=self.warna_header)
         title_frame.pack(side=tk.LEFT)
 
@@ -92,23 +84,19 @@ class AplikasiKasirModern:
         lbl_subtitle = tk.Label(title_frame, text="Kasir Pintar", font=("Segoe UI", 8), bg=self.warna_header, fg="#94a3b8")
         lbl_subtitle.pack(anchor="w")
 
-        
         self.main_container = tk.Frame(root, bg=self.warna_bg_utama, padx=12, pady=12)
         self.main_container.pack(fill=tk.BOTH, expand=True)
 
-        
         self.main_container.columnconfigure(0, weight=3)
         self.main_container.columnconfigure(1, weight=2)
         self.main_container.rowconfigure(0, weight=1)
 
-        
         self.left_frame = tk.Frame(self.main_container, bg=self.warna_bg_utama)
         self.left_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
 
         lbl_katalog = tk.Label(self.left_frame, text="Katalog Produk", font=("Segoe UI", 11, "bold"), bg=self.warna_bg_utama, fg="#334155")
         lbl_katalog.pack(anchor="w", pady=(0, 4))
 
-        
         style = ttk.Style()
         style.theme_use("clam")
         style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#e2e8f0", foreground="#1e293b")
@@ -130,7 +118,6 @@ class AplikasiKasirModern:
         self.tree_produk.pack(fill=tk.BOTH, expand=True)
         tree_scroll.config(command=self.tree_produk.yview)
 
-        #panel riwayat
         action_left_frame = tk.Frame(self.left_frame, bg=self.warna_bg_utama, pady=8)
         action_left_frame.pack(fill=tk.X)
 
@@ -151,7 +138,6 @@ class AplikasiKasirModern:
         btn_tambah = tk.Button(qty_frame, text="+ Masuk", bg=self.warna_success, fg="white", font=("Segoe UI", 9, "bold"), relief="flat", padx=6, pady=5, cursor="hand2", command=self.tambah_ke_keranjang)
         btn_tambah.pack(side=tk.LEFT, padx=2)
 
-        
         self.right_frame = tk.Frame(self.main_container, bg="white", padx=12, pady=12, relief="solid", bd=1)
         self.right_frame.grid(row=0, column=1, sticky="nsew")
 
@@ -171,7 +157,6 @@ class AplikasiKasirModern:
         btn_hapus_item = tk.Button(self.right_frame, text="Hapus Item Terpilih", bg=self.warna_danger, fg="white", font=("Segoe UI", 9, "bold"), relief="flat", pady=3, cursor="hand2", command=self.hapus_item_keranjang)
         btn_hapus_item.pack(fill=tk.X, pady=(0, 8))
 
-        # Panel Pembayaran
         pay_panel = tk.Frame(self.right_frame, bg="#f1f5f9", padx=10, pady=10)
         pay_panel.pack(fill=tk.X, pady=4)
 
@@ -187,12 +172,11 @@ class AplikasiKasirModern:
         self.entry_bayar = tk.Entry(pay_panel, font=("Segoe UI", 11), width=12, justify="right")
         self.entry_bayar.grid(row=1, column=1, sticky="e", pady=(8, 0))
 
-        btn_proses = tk.Button(self.right_frame, text="PROSES & SIMPAN KE DATABASE", bg=self.warna_primary, fg="white", font=("Segoe UI", 10, "bold"), relief="flat", pady=8, cursor="hand2", command=self.proses_transaksi)
+        btn_proses = tk.Button(self.right_frame, text="PRINT & SIMPAN", bg=self.warna_primary, fg="white", font=("Segoe UI", 10, "bold"), relief="flat", pady=8, cursor="hand2", command=self.proses_transaksi)
         btn_proses.pack(fill=tk.X, pady=(10, 0))
 
         self.muat_data_produk()
 
-    
     def muat_data_produk(self):
         for item in self.tree_produk.get_children():
             self.tree_produk.delete(item)
@@ -422,7 +406,6 @@ class AplikasiKasirModern:
         self.update_tampilan_keranjang()
         self.entry_bayar.delete(0, tk.END)
         self.muat_data_produk()
-        
 
     def cetak_ke_bluetooth_thermal(self, total_belanja, bayar, kembalian, waktu_sekarang):
         PORT_BLUETOOTH = "COM7"
@@ -445,7 +428,7 @@ class AplikasiKasirModern:
             struk_data.extend(BOLD_ON)
             struk_data.extend("TOKO MALLCELL\n".encode('utf-8'))
             struk_data.extend(BOLD_OFF)
-            struk_data.extend("Jl. Raya Kediri No. 45\n".encode('utf-8'))
+            struk_data.extend("Desa Titik Kec.Semen Kab.Kediri\n".encode('utf-8'))
             struk_data.extend(f"Waktu: {waktu_sekarang}\n".encode('utf-8'))
             struk_data.extend(("-" * 32 + "\n").encode('utf-8'))
             
@@ -463,7 +446,7 @@ class AplikasiKasirModern:
             
             struk_data.extend(("-" * 32 + "\n").encode('utf-8'))
             struk_data.extend(ALIGN_CENTER)
-            struk_data.extend("Terima Kasih Atas Kunjungan Anda!\nBarang yg sudah dibeli tidak   dapat ditukar dan dikembalikan.\n\n\n".encode('utf-8'))
+            struk_data.extend("Terima Kasih Atas Kunjungan Anda!\n Barang yang sudah dibeli tidak  dapat dikembalikan atau ditukar!.\n\n\n".encode('utf-8'))
             struk_data.extend(CUT_PAPER)
 
             printer.write(struk_data)
@@ -476,4 +459,3 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = AplikasiKasirModern(root)
     root.mainloop()
-    
